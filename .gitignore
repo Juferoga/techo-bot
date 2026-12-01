@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.coverage
+.coverage.*
+.pytest_cache/
+__pycache__/
+*.pyc
+.DS_Store
+._*
+Thumbs.db
+*~
+*.swp
+*.swo

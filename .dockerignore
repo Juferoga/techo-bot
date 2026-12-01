@@ -1,0 +1,7 @@
+*
+!requirements.txt
+!requirements-test.txt
+!pytest.ini
+!src/**/*.py
+!tests/**/*.py
+!openapi/openapi.yaml

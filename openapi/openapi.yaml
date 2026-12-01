@@ -1,0 +1,230 @@
+openapi: 3.0.3
+info:
+  title: techo-bot
+  version: 0.1.0
+  description: Integración de Techo con Telegram. Los datos son falsos.
+  license:
+    name: GPL-2.0-only
+    url: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+paths:
+  /health:
+    get:
+      summary: Indica que el proceso responde
+      responses:
+        "200":
+          description: El proceso responde
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    enum: [UP]
+  /metrics:
+    get:
+      summary: Métricas en formato Prometheus
+      responses:
+        "200":
+          description: Métricas
+          content:
+            text/plain:
+              schema:
+                type: string
+  /link-codes:
+    post:
+      summary: Crea un código de un solo uso para vincular un chat
+      description: Reemplaza los códigos sin usar del mismo usuario.
+      security:
+        - apiKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId:
+                  $ref: "#/components/schemas/UserId"
+      responses:
+        "201":
+          description: Código creado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code, expiresAt]
+                properties:
+                  code:
+                    type: string
+                    pattern: "^[2-9A-HJKMNP-Z]{6}$"
+                  expiresAt:
+                    type: string
+                    format: date-time
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "413":
+          $ref: "#/components/responses/Problem"
+        "503":
+          $ref: "#/components/responses/Problem"
+  /messages:
+    post:
+      summary: Envía un texto al chat vinculado de un usuario
+      security:
+        - apiKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId, text]
+              properties:
+                userId:
+                  $ref: "#/components/schemas/UserId"
+                text:
+                  type: string
+                  minLength: 1
+                  maxLength: 4096
+      responses:
+        "200":
+          description: >-
+            delivered es falso si el usuario no tiene chat vinculado o si Telegram dice que el chat
+            no se puede alcanzar
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [delivered]
+                properties:
+                  delivered:
+                    type: boolean
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "413":
+          $ref: "#/components/responses/Problem"
+        "502":
+          $ref: "#/components/responses/Problem"
+        "503":
+          $ref: "#/components/responses/Problem"
+  /fake/updates:
+    post:
+      summary: Simula un mensaje de un chat. Solo existe en modo falso
+      description: >-
+        Envía text o photoFileName. Si llegan los dos, se trata como una foto. La foto es una imagen
+        PNG de prueba generada por el bot.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [chatId]
+              properties:
+                chatId:
+                  type: integer
+                  format: int64
+                text:
+                  type: string
+                  minLength: 1
+                  maxLength: 4096
+                photoFileName:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+      responses:
+        "200":
+          description: Respuestas del bot a ese mensaje
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [replies]
+                properties:
+                  replies:
+                    type: array
+                    items:
+                      type: string
+        "400":
+          $ref: "#/components/responses/Problem"
+        "413":
+          $ref: "#/components/responses/Problem"
+  /fake/outbox:
+    get:
+      summary: Últimos 500 mensajes enviados por el bot. Solo existe en modo falso
+      responses:
+        "200":
+          description: Mensajes enviados, del más antiguo al más nuevo
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [messages]
+                properties:
+                  messages:
+                    type: array
+                    items:
+                      type: object
+                      required: [chatId, text, sentAt]
+                      properties:
+                        chatId:
+                          type: integer
+                          format: int64
+                        text:
+                          type: string
+                        sentAt:
+                          type: string
+                          format: date-time
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+  schemas:
+    UserId:
+      type: string
+      minLength: 1
+      maxLength: 128
+      pattern: "^[!-+\\--~]+$"
+    Problem:
+      type: object
+      required: [type, title, status, detail, instance, code, requestId, errors]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        requestId:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+  responses:
+    Problem:
+      description: Error en formato RFC 9457
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
