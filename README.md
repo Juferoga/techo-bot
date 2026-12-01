@@ -145,3 +145,5 @@ sus propias licencias.
 
 Proyecto académico, no es un canal oficial de la Universidad Distrital. El bot lo muestra en
 `/start` y `/ayuda`. No uses datos reales.
+
+Nota de demostración de ayuda rápida.
