@@ -145,3 +145,7 @@ sus propias licencias.
 
 Proyecto académico, no es un canal oficial de la Universidad Distrital. El bot lo muestra en
 `/start` y `/ayuda`. No uses datos reales.
+
+## Comandos de ayuda
+
+Escribe `/ayuda` en el chat para ver los comandos disponibles: `/saldo`, `/solicitud` y `/vincular`.
